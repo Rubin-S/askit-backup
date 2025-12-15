@@ -3,12 +3,26 @@ config();
 import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 import connectionToDB from "./dbConnection.js";
-import { router, loadCachedFAQs } from "./routes/user.route.js";
+import { router } from "./routes/user.route.js";
 import passport from "./config/passport.js";
 import session from "express-session";
 
 const app = express();
+
+// Security Headers
+app.use(helmet());
+
+// Rate Limiting
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per windowMs
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+app.use(limiter);
 
 /* -----------------------------------------
    ✔ FIX 1 — CORRECT CORS CONFIG
@@ -34,14 +48,13 @@ app.use(
         return callback(null, true);
       }
 
-      console.log("❌ Blocked by CORS:", origin);
       return callback(new Error("Not allowed by CORS"));
     },
     credentials: true,
   })
 );
 
-app.use(express.json());
+app.use(express.json({ limit: "10kb" })); // Body limit
 app.use(cookieParser());
 
 /* -----------------------------------------

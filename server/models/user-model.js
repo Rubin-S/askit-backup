@@ -222,7 +222,7 @@ const serviceProviderSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-serviceProviderSchema.index({ location: "2dsphere", userId: 1, status: 1 });
+serviceProviderSchema.index({ locationCovered: "2dsphere", userId: 1, status: 1 });
 const timeSlotSchema = new mongoose.Schema(
   {
     from: { type: String, required: true }, // e.g., "08:00 AM"
